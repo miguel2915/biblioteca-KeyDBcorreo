@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block title %}Editar libro | Biblioteca Personal{% endblock %}
+
+{% block content %}
+
+<section class="formulario">
+
+    <h2>Editar libro</h2>
+    <p>Modifica la información del libro seleccionado.</p>
+
+    <form action="{{ url_for('editar', id_libro=libro.id) }}" method="POST" enctype="multipart/form-data">
+
+        <div class="campo">
+            <label for="titulo">Título del libro</label>
+            <input
+                type="text"
+                id="titulo"
+                name="titulo"
+                value="{{ libro.titulo }}"
+                required
+            >
+        </div>
+
+        <div class="campo">
+            <label for="autor">Autor</label>
+            <input
+                type="text"
+                id="autor"
+                name="autor"
+                value="{{ libro.autor }}"
+                required
+            >
+        </div>
+
+        <div class="campo">
+            <label for="genero">Género</label>
+            <input
+                type="text"
+                id="genero"
+                name="genero"
+                value="{{ libro.genero }}"
+                required
+            >
+        </div>
+
+        <div class="campo">
+            <label for="estado">Estado de lectura</label>
+            <select id="estado" name="estado" required>
+
+                <option value="Pendiente" {% if libro.estado == 'Pendiente' %}selected{% endif %}>
+                    Pendiente
+                </option>
+
+                <option value="Leyendo" {% if libro.estado == 'Leyendo' %}selected{% endif %}>
+                    Leyendo
+                </option>
+
+                <option value="Terminado" {% if libro.estado == 'Terminado' %}selected{% endif %}>
+                    Terminado
+                </option>
+
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="portada">Cambiar portada</label>
+            <input
+                type="file"
+                id="portada"
+                name="portada"
+                accept=".jpg,.jpeg,.png,.webp"
+            >
+            <small>Si no seleccionas otra imagen, se conservará la portada actual.</small>
+        </div>
+
+        {% if libro.portada %}
+        <div class="campo">
+            <label>Portada actual</label>
+
+            <img
+                src="{{ url_for('static', filename='uploads/' + libro.portada) }}"
+                alt="Portada actual del libro"
+                style="max-width: 150px; border-radius: 8px;"
+            >
+        </div>
+        {% endif %}
+
+        <div class="botones-formulario">
+
+            <button type="submit" class="btn">
+                Guardar cambios
+            </button>
+
+            <a href="{{ url_for('index') }}" class="btn-volver">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

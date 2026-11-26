@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}Mi Biblioteca | Biblioteca Personal{% endblock %}
+
+{% block content %}
+
+<section class="bienvenida">
+    <h2>Tu mundo de lectura 📚</h2>
+    <p>Organiza tus libros, descubre nuevas historias y lleva el control de tu progreso de lectura.</p>
+
+    <a href="{{ url_for('agregar') }}" class="btn">
+        + Agregar nuevo libro
+    </a>
+</section>
+
+<section class="busqueda">
+    <form action="{{ url_for('index') }}" method="GET">
+        <input
+            type="text"
+            name="buscar"
+            placeholder="Buscar por título, autor o género..."
+            value="{{ request.args.get('buscar', '') }}"
+        >
+
+        <button type="submit">Buscar</button>
+
+        {% if request.args.get('buscar') %}
+            <a href="{{ url_for('index') }}">Limpiar búsqueda</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="libros">
+
+    <h2>
+        {% if request.args.get('buscar') %}
+            Resultados de búsqueda
+        {% else %}
+            Mi colección de libros
+        {% endif %}
+    </h2>
+
+    {% if libros %}
+
+        <div class="grid-libros">
+
+            {% for libro in libros %}
+
+                <article class="tarjeta-libro">
+
+                    {% if libro.portada %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + libro.portada) }}"
+                            alt="Portada de {{ libro.titulo }}"
+                            class="portada-libro"
+                        >
+                    {% else %}
+                        <div class="portada-placeholder">
+                            📖
+                        </div>
+                    {% endif %}
+
+                    <div class="informacion-libro">
+
+                        <h3>{{ libro.titulo }}</h3>
+
+                        <p>Autor: {{ libro.autor }}</p>
+
+                        <p>Género: {{ libro.genero }}</p>
+
+                        <span class="estado estado-{{ libro.estado|lower }}">
+                            {{ libro.estado }}
+                        </span>
+
+                        <div class="acciones">
+
+                            <a
+                                href="{{ url_for('editar', id_libro=libro.id) }}"
+                                class="btn-editar"
+                            >
+                                Editar
+                            </a>
+
+                            <form
+                                action="{{ url_for('eliminar', id_libro=libro.id) }}"
+                                method="POST"
+                                onsubmit="return confirm('¿Estás seguro de que deseas eliminar este libro?');"
+                            >
+                                <button type="submit" class="btn-eliminar">
+                                    Eliminar
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="vacio">
+            <h3>No encontramos libros 📚</h3>
+
+            {% if request.args.get('buscar') %}
+                <p>Intenta buscar con otro título, autor o género.</p>
+            {% else %}
+                <p>Tu biblioteca todavía está vacía. ¡Agrega tu primer libro!</p>
+
+                <br>
+
+                <a href="{{ url_for('agregar') }}" class="btn">
+                    Agregar mi primer libro
+                </a>
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
